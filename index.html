@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steel Defects Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .progress {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .definition {
+            color: #333;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .completion {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .completion h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .completion-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏭 Steel Defects Quiz</h1>
+        
+        <div id="quizSection">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number" id="questionNumber"></div>
+                <div class="definition" id="definition"></div>
+                
+                <div class="input-group">
+                    <input type="text" id="answerInput" placeholder="Enter the defect name...">
+                </div>
+                
+                <button id="submitBtn">Submit Answer</button>
+                
+                <div id="feedback"></div>
+            </div>
+        </div>
+
+        <div id="completionSection" class="completion hidden">
+            <div class="completion-icon">🎉</div>
+            <h2>Congratulations!</h2>
+            <p>You have answered all the questions correctly!</p>
+            <button class="restart-btn" id="restartBtn">Start Over</button>
+        </div>
+    </div>
+
+    <script>
+        const steelDefects = {
+            "Roll Marks": "depression in the strip that repeats.",
+            "Bruise": "repetitive roll mark.",
+            "wavy edge": "when the edge of the strip is longer than the center of the strip.",
+            "corrosion pits": "small cavities that may be scattered across the surface.",
+            "Center buckle": "when the strip has a series of waves in the center of it.",
+            "Coated over scratches": "raised, perfectly straight lines in the coates, parallel to the rolling direction.",
+            "Coil breaks": "lines or creases transverse to the rolling direction across the width of the steel.",
+            "Coil set": "when the strip retains curvature after uncoiling.",
+            "Edge bur": "raised edge or small piece of material that is still attatched to the edge of the strip.",
+            "Flared edge": "when the edge of the outer wraps of a coil are curved out away from the eye.",
+            "Friction digs": "series of relatively short scratches that vary in frequency and severity, often will have a tail following.",
+            "Gauges": " series of relatively short scratches, usually deeper than handling or mechanical scratches.",
+            "Lost trim": " when a portion of the coil has a mill edge, rather than a slit edge, usually only occurs for a few laps.",
+            "Quarter buckle": " shape defect where the srip has a series of waves near one side of it.",
+            "Reverse coil set": " when the strip is warped in the rolling direction, opposite of the shape induced by the coil.",
+            "Scratches": "thin, straight defects, parallel to the rolling direction.",
+            "White rust": "chalky substances that forms on the surface of the steel.",
+            "Bare spots": " when the coating does not adhere to the strip causing a."
+        };
+
+        let questionsList = [];
+        let currentQuestionIndex = 0;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initQuiz() {
+            questionsList = Object.entries(steelDefects);
+            questionsList = shuffleArray(questionsList);
+            currentQuestionIndex = 0;
+            document.getElementById('quizSection').classList.remove('hidden');
+            document.getElementById('completionSection').classList.add('hidden');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const [defectName, definition] = questionsList[currentQuestionIndex];
+            const totalQuestions = questionsList.length;
+            
+            document.getElementById('questionNumber').textContent = 
+                `Question ${currentQuestionIndex + 1} of ${totalQuestions}`;
+            document.getElementById('definition').textContent = definition;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('feedback').innerHTML = '';
+            
+            const progressPercent = (currentQuestionIndex / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progressPercent + '%';
+        }
+
+        function checkAnswer() {
+            const [correctAnswer] = questionsList[currentQuestionIndex];
+            const userAnswer = document.getElementById('answerInput').value.trim();
+            const feedbackEl = document.getElementById('feedback');
+
+            if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+                feedbackEl.className = 'feedback correct';
+                feedbackEl.textContent = `Correct! The answer is ${correctAnswer}.`;
+                
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < questionsList.length) {
+                        displayQuestion();
+                    } else {
+                        showCompletion();
+                    }
+                }, 1500);
+            } else {
+                feedbackEl.className = 'feedback incorrect';
+                feedbackEl.textContent = 'Incorrect. Please try again.';
+            }
+        }
+
+        function showCompletion() {
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('completionSection').classList.remove('hidden');
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', checkAnswer);
+        
+        document.getElementById('answerInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        document.getElementById('restartBtn').addEventListener('click', initQuiz);
+
+        initQuiz();
+    </script>
+</body>
+</html>
